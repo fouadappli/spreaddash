@@ -1,0 +1,42 @@
+//@version=5
+indicator("Octogonex Spread Webhook Template", overlay=false)
+
+// Exemple pour un spread. Duplique ce script / modifie les symboles pour chaque spread.
+// Sur TradingView, crée une alerte sur ce script avec Webhook URL :
+// https://ton-domaine.com/webhook/tradingview
+// Message d'alerte : utiliser alert() généré par le script.
+
+spread_id = input.string("NQ_ES", "Spread ID")
+sector    = input.string("Indices", "Secteur")
+symbol_a  = input.symbol("CME_MINI:NQ1!", "Actif A")
+symbol_b  = input.symbol("CME_MINI:ES1!", "Actif B")
+asset_a   = input.string("NQ", "Code actif A")
+asset_b   = input.string("ES", "Code actif B")
+
+pa = request.security(symbol_a, timeframe.period, close)
+pb = request.security(symbol_b, timeframe.period, close)
+
+ha = request.security(symbol_a, timeframe.period, high)
+la = request.security(symbol_a, timeframe.period, low)
+hb = request.security(symbol_b, timeframe.period, high)
+lb = request.security(symbol_b, timeframe.period, low)
+
+msg = '{"spread_id":"' + spread_id + '",' +
+      '"sector":"' + sector + '",' +
+      '"asset_a":"' + asset_a + '",' +
+      '"asset_b":"' + asset_b + '",' +
+      '"price_a":' + str.tostring(pa) + ',' +
+      '"price_b":' + str.tostring(pb) + ',' +
+      '"high_a":' + str.tostring(ha) + ',' +
+      '"low_a":' + str.tostring(la) + ',' +
+      '"close_a":' + str.tostring(pa) + ',' +
+      '"high_b":' + str.tostring(hb) + ',' +
+      '"low_b":' + str.tostring(lb) + ',' +
+      '"close_b":' + str.tostring(pb) + ',' +
+      '"timeframe":"' + timeframe.period + '",' +
+      '"timestamp":"' + str.tostring(time, "yyyy-MM-dd'T'HH:mm:ss") + '"}'
+
+if barstate.isconfirmed
+    alert(msg, alert.freq_once_per_bar_close)
+
+plot(pa / pb, title="Ratio", display=display.none)

@@ -1,1 +1,8 @@
-streamlit
+fastapi==0.115.6
+uvicorn==0.34.0
+streamlit==1.41.1
+pandas==2.2.3
+numpy==2.2.1
+statsmodels==0.14.4
+pydantic==2.10.4
+python-multipart==0.0.20
